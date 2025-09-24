@@ -1,0 +1,160 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación de la Saga Crepúsculo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: #4b2e2e;
+            color: white;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .slide {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .slide img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .slide h2 {
+            color: #4b2e2e;
+            font-size: 1.8em;
+        }
+        .slide p {
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+        .navigation {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .navigation button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            background-color: #4b2e2e;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .navigation button:hover {
+            background-color: #6b4e4e;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>La Saga Crepúsculo: Una Historia Épica</h1>
+    </header>
+    <div class="container">
+        <div class="slide" id="slide1">
+            <img src="images/historia1.jpg" alt="Crepúsculo">
+            <h2>Crepúsculo</h2>
+            <p>La primera entrega, publicada en 2005, introduce a Bella Swan, una adolescente que se muda a Forks y se enamora del misterioso vampiro Edward Cullen.</p>
+        </div>
+        <div class="slide" id="slide2" style="display: none;">
+            <img src="images/historia2.jpg" alt="Luna Nueva">
+            <h2>Luna Nueva</h2>
+            <p>En esta segunda parte, Bella enfrenta el abandono de Edward y encuentra consuelo en su amistad con Jacob Black, quien guarda un secreto sobrenatural.</p>
+        </div>
+        <div class="slide" id="slide3" style="display: none;">
+            <img src="images/historia3.jpg" alt="Eclipse">
+            <h2>Eclipse</h2>
+            <p>El tercer libro explora el triángulo amoroso entre Bella, Edward y Jacob, mientras una amenaza vampírica pone en peligro a todos.</p>
+        </div>
+        <div class="slide" id="slide4" style="display: none;">
+            <img src="images/historia4.jpg" alt="Amanecer Parte 1">
+            <h2>Amanecer - Parte 1</h2>
+            <p>La cuarta entrega sigue la boda de Bella y Edward, su luna de miel y los eventos que llevan al nacimiento de su hija, Renesmee.</p>
+        </div>
+        <div class="slide" id="slide5" style="display: none;">
+            <img src="images/historia5.jpg" alt="Amanecer Parte 2">
+            <h2>Amanecer - Parte 2</h2>
+            <p>El final de la saga, donde Bella, ahora vampiro, y los Cullen enfrentan a los Volturi para proteger a Renesmee.</p>
+        </div>
+        <div class="navigation">
+            <button onclick="showSlide(1)">Crepúsculo</button>
+            <button onclick="showSlide(2)">Luna Nueva</button>
+            <button onclick="showSlide(3)">Eclipse</button>
+            <button onclick="showSlide(4)">Amanecer 1</button>
+            <button onclick="showSlide(5)">Amanecer 2</button>
+        </div>
+    </div>
+    <script>
+        function showSlide(slideNumber) {
+            // Ocultar todos los slides
+            document.querySelectorAll('.slide').forEach(slide => {
+                slide.style.display = 'none';
+            });
+            // Mostrar el slide seleccionado
+            document.getElementById(`slide${slideNumber}`).style.display = 'block';
+        }
+        // Mostrar el primer slide al cargar
+        showSlide(1);
+    </script>
+</body>
+</html>
